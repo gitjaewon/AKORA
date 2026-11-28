@@ -5,6 +5,7 @@ import { lawInfo } from "@/lib/laws";
 import { OFFICIAL_PETITION_URL, PETITIONS } from "@/lib/petitions";
 import { Hero, type Slide } from "@/components/Hero";
 import { dDay, koDate, UpcomingCard } from "@/components/UpcomingCard";
+import { VoteBar } from "@/components/VoteBar";
 import { Card, OutlineButton, SectionHead, SolidButton } from "@/components/V2";
 
 // 시안 V2(Figma 110:147) 메인: 대표 기사(곧 시행되는 법) → 한 달 안에 시행되는 법 → 지금 핫한 토론 → 주목받는 국민청원
@@ -68,10 +69,8 @@ export default function Home() {
               {b.law_name}, 이렇게 바뀌어도 될까요?
             </Link>
             <p className="line-clamp-2 text-[14px] leading-[1.4] text-sub">{aboutLaw(b)}</p>
-            <p className="text-[13px] text-sub">
-              투표 {b.votes}명 · 의견 {b.comments}개
-              {b.votes > 0 && ` · 찬성 ${Math.round((b.agree / b.votes) * 100)}%`}
-            </p>
+            <VoteBar agree={b.agree} total={b.votes} demo={!!b.demo} />
+            <p className="text-[12px] text-sub">의견 {b.comments}개</p>
             <div className="mt-auto flex gap-[12px] pt-1">
               <SolidButton href={`/bill/${b.bill_id}#vote`}>투표 참여</SolidButton>
               <OutlineButton href={`/bill/${b.bill_id}#opinions`}>토론 참여</OutlineButton>

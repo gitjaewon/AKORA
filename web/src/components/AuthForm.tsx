@@ -15,8 +15,14 @@ export function AuthForm({ mode, next = "/" }: { mode: "login" | "signup"; next?
       <form action={action} className="mt-6 flex flex-col gap-4">
         <input type="hidden" name="next" value={next} />
         <label className="text-[14px] font-semibold">
-          이메일
-          <input name="email" type="email" autoComplete="email" required className={input} />
+          {isSignup ? "이메일" : "이메일 또는 닉네임"}
+          <input
+            name="email"
+            type={isSignup ? "email" : "text"}
+            autoComplete={isSignup ? "email" : "username"}
+            required
+            className={input}
+          />
         </label>
         {isSignup && (
           <label className="text-[14px] font-semibold">
