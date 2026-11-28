@@ -121,3 +121,18 @@ CREATE TABLE IF NOT EXISTS votes (
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   PRIMARY KEY (user_id, bill_id)
 );
+
+-- 곧 시행되는 법령: AI가 구글 검색(정부 발표·법령정보)으로 찾아 정리. 출처가 있는 것만 저장
+CREATE TABLE IF NOT EXISTS upcoming_laws (
+  id             TEXT PRIMARY KEY,
+  law            TEXT NOT NULL,
+  effective_date TEXT NOT NULL,
+  headline       TEXT NOT NULL,
+  change         TEXT NOT NULL,
+  example        TEXT,
+  who            TEXT,            -- JSON 배열
+  penalty        TEXT,
+  sources        TEXT NOT NULL,   -- JSON [{title, uri}]
+  model          TEXT,
+  updated_at     TEXT NOT NULL
+);

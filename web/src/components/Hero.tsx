@@ -21,7 +21,7 @@ export function Hero({ slides }: { slides: Slide[] }) {
       <div className="flex h-[408px]">
         <Link href={s.href} className="relative flex w-[402px] shrink-0 flex-col px-[27px] pt-[35px] hover:bg-navy-50/40">
           <p className="text-[17px] font-bold text-navy-900">{s.label}</p>
-          <h2 className="mt-[45px] text-[40px] leading-[1.22] font-bold text-navy-900">
+          <h2 className={`mt-[45px] leading-[1.22] font-bold text-navy-900 ${s.line2.length > 10 ? "text-[32px]" : "text-[40px]"}`}>
             {s.line1}
             <br />
             {s.line2}
