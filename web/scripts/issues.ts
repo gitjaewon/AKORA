@@ -4,7 +4,10 @@
 // 3) 법제처 OC가 있으면 비슷한 사건의 판례 목록을 붙인다
 import { openDb } from "../src/lib/db.ts";
 import { ISSUE_TOPICS, type IssueTopic } from "../src/lib/issueTopics.ts";
-import { aiEnabled, generateJson } from "../src/lib/ai.ts";
+import { mkdirSync, writeFileSync, existsSync } from "node:fs";
+import path from "node:path";
+import sharp from "sharp";
+import { aiEnabled, generateImage, generateJson } from "../src/lib/ai.ts";
 
 const NAVER_ID = process.env.NAVER_CLIENT_ID ?? "";
 const NAVER_SECRET = process.env.NAVER_CLIENT_SECRET ?? "";
@@ -14,6 +17,15 @@ const MIN_ARTICLES = 3;
 const MAX_AI_ISSUES = 12;
 const AI_REFRESH_HOURS = 12;
 const FORCE = process.argv.includes("--force"); // 기존 AI 정리를 모두 다시 만든다
+export const IMAGE_DIR = path.join(process.cwd(), "data", "issue-images");
+
+/** 이슈 제목으로 썸네일을 만든다. 실존 인물로 오해받지 않도록 사람·얼굴 없는 일러스트로 */
+function imagePrompt(title: string, label: string) {
+  return `Flat editorial illustration for a Korean news explainer titled "${title}" (topic: ${label}).
+Use symbolic objects and places only. Navy (#102343) and white palette with one muted accent color, clean and minimal.
+Strictly no people, no faces, no silhouettes of identifiable persons. Absolutely no text, letters, words or numbers anywhere in the image, and no logos.
+No weapons, nooses, gallows, blood, injuries, drugs being used, or violent scenes. Keep a calm, neutral, informative tone. Wide 16:9 composition.`;
+}
 
 type Article = { link: string; title: string; description: string; source: string; published_at: string };
 
@@ -203,6 +215,33 @@ async function main() {
       console.warn(`  판례 검색 실패: ${(e as Error).message}`);
     }
   }
+  // 썸네일: 제목이 바뀐 이슈만 새로 만든다
+  try {
+    db.exec("ALTER TABLE issues ADD COLUMN image_title TEXT");
+  } catch {
+    /* 이미 있음 */
+  }
+  if (aiEnabled()) {
+    mkdirSync(IMAGE_DIR, { recursive: true });
+    const rows = db.prepare("SELECT topic, title, image_title FROM issues WHERE title IS NOT NULL").all() as { topic: string; title: string; image_title: string | null }[];
+    const markImage = db.prepare("UPDATE issues SET image_title = ? WHERE topic = ?");
+    for (const r of rows) {
+      const file = path.join(IMAGE_DIR, `${r.topic}.jpg`);
+      if (!FORCE && r.image_title === r.title && existsSync(file)) continue;
+      const topic = ISSUE_TOPICS.find((t) => t.id === r.topic);
+      process.stdout.write(`썸네일: ${topic?.label ?? r.topic} … `);
+      const img = await generateImage(imagePrompt(r.title, topic?.label ?? r.topic));
+      if (!img) {
+        console.log("실패");
+        continue;
+      }
+      // 웹용으로 줄이고 메타데이터 없이 저장
+      writeFileSync(file, await sharp(img.data).resize(960, 540, { fit: "cover" }).jpeg({ quality: 80, mozjpeg: true }).toBuffer());
+      markImage.run(r.title, r.topic);
+      console.log(`완료 (${img.model})`);
+    }
+  }
+
   console.log(`이슈 ${ranked.length}개 저장 (최근 ${DAYS}일, 기사 ${MIN_ARTICLES}건 이상)`);
 }
 

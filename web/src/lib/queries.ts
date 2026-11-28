@@ -149,6 +149,7 @@ export type IssueRow = {
   ai: string | null;
   ai_model: string | null;
   updated_at: string;
+  image_title?: string | null; // 썸네일을 만든 제목 (있으면 썸네일 있음)
 };
 export type IssueArticle = { link: string; title: string; description: string; source: string; published_at: string };
 export type IssuePrecedent = { case_no: string; case_name: string; court: string; decided_at: string; link: string };
