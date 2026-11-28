@@ -26,7 +26,7 @@ export default async function IssuePage({ params }: { params: Promise<{ topic: s
         {issue.image_title && (
           <figure className="relative aspect-video overflow-hidden bg-navy-50">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/issue-image/${issue.topic}`} alt={`${topic.label} 관련 AI 생성 일러스트`} className="size-full object-cover" />
+            <img src={`/issue-image/${issue.topic}?v=2`} alt={`${topic.label} 관련 AI 생성 이미지`} className="size-full object-cover" />
             <figcaption className="absolute right-3 bottom-3 bg-black/55 px-2 py-1 text-[12px] text-white">
               AI 생성 이미지 · 실제 사건 사진이 아니에요
             </figcaption>
