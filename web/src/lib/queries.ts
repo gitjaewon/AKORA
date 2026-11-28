@@ -3,14 +3,17 @@ import { db } from "./db";
 import type { Bill } from "./bill";
 import { CATEGORIES } from "./laws";
 
-export type FeedBill = Bill & { likes: number; comments: number; votes: number; agree: number; my_vote: string | null; liked: number; followed: number };
+export type FeedBill = Bill & { likes: number; comments: number; votes: number; agree: number; demo: number; my_vote: string | null; liked: number; followed: number };
 
 const FEED_SELECT = `
   SELECT b.*,
     (SELECT count(*) FROM likes l WHERE l.bill_id = b.bill_id) AS likes,
     (SELECT count(*) FROM comments c WHERE c.bill_id = b.bill_id) AS comments,
-    (SELECT count(*) FROM votes v WHERE v.bill_id = b.bill_id) AS votes,
-    (SELECT count(*) FROM votes v WHERE v.bill_id = b.bill_id AND v.choice = 'agree') AS agree,
+    (SELECT count(*) FROM votes v WHERE v.bill_id = b.bill_id)
+      + COALESCE((SELECT d.agree + d.disagree FROM demo_votes d WHERE d.bill_id = b.bill_id), 0) AS votes,
+    (SELECT count(*) FROM votes v WHERE v.bill_id = b.bill_id AND v.choice = 'agree')
+      + COALESCE((SELECT d.agree FROM demo_votes d WHERE d.bill_id = b.bill_id), 0) AS agree,
+    EXISTS(SELECT 1 FROM demo_votes d WHERE d.bill_id = b.bill_id) AS demo,
     (SELECT choice FROM votes v WHERE v.bill_id = b.bill_id AND v.user_id = :uid) AS my_vote,
     EXISTS(SELECT 1 FROM likes l WHERE l.bill_id = b.bill_id AND l.user_id = :uid) AS liked,
     EXISTS(SELECT 1 FROM follows f WHERE f.bill_id = b.bill_id AND f.user_id = :uid) AS followed

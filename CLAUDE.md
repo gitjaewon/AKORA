@@ -58,7 +58,7 @@ docker compose up -d --build   # 시연용 실행. 시작 시 sync, 백그라운
 
 **디자인**: 기준은 Figma "AKORA — Web MVP"의 `AKORA V2 / 메인`(노드 `110:147`)이다. 이전 시안(`67:210`)은 쓰지 않는다. 레이아웃은 상단 가로 메뉴(`NavLinks`: 입법·개정 소식 → 최근 이슈 → 주요 입법 법안 → 관심 법안. 토론 메뉴는 없앴다), 본문 폭 1200px, 각진 모서리다. 섹션 제목은 24px에 남색 2px 줄, 카드는 `#dce2ea` 테두리에 안쪽 여백 20px이며, 이 공통 조각은 `components/V2.tsx`에 있다. 법안 카드(`BillCard`)에는 투표·토론 버튼이 있다. 색상 토큰은 `globals.css`의 `@theme`에 있다(남색 `#102343`). 폰트는 Noto Sans KR, 로고는 Geist다. Figma에서 받은 아이콘과 사진은 `public/figma/`에 있다. 사진은 위치정보(EXIF)를 지우고 크기를 줄였으니, 새 사진을 넣을 때도 같은 처리를 한다.
 
-**시민 참여**: 투표는 `votes` 테이블에 1인 1표로 저장한다. 같은 버튼을 다시 누르면 취소된다(`castVote`). 홈의 투표·의견 수는 실제 값이다. 국민청원은 공식 데이터를 연동하기 전까지 `lib/petitions.ts`의 예시(mock) 데이터를 쓰고, 화면에 "예시"라고 표시한다.
+**시민 참여**: 찬반은 가로 막대(`VoteBar`, 찬성 파랑·반대 빨강)로 보여 준다. 시연용 예시 투표 수는 `demo_votes`에 있고(`seed:demo`가 넣고 `--clear`가 지움), 실제 투표에 더해서 집계하며 화면에 "예시 데이터 포함"을 표시한다. 투표는 `votes` 테이블에 1인 1표로 저장한다. 같은 버튼을 다시 누르면 취소된다(`castVote`). 홈의 투표·의견 수는 실제 값이다. 국민청원은 공식 데이터를 연동하기 전까지 `lib/petitions.ts`의 예시(mock) 데이터를 쓰고, 화면에 "예시"라고 표시한다.
 
 **Next.js 16**: `params`와 `searchParams`, `cookies()`는 모두 비동기다. 학습 데이터와 다른 API가 있으니 `web/AGENTS.md`대로 `node_modules/next/dist/docs/`를 먼저 확인한다.
 

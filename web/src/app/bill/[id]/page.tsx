@@ -8,6 +8,7 @@ import { castVote, deleteComment, toggleFollow, toggleLike } from "@/app/actions
 import { StatusBadge } from "@/components/StatusBadge";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { CommentForm } from "@/components/CommentForm";
+import { VoteBar } from "@/components/VoteBar";
 
 const STANCE = { agree: ["찬성", "text-ongoing bg-ongoing-bg"], disagree: ["반대", "text-passed bg-passed-bg"], neutral: ["중립", "text-ended bg-ended-bg"] } as const;
 
@@ -140,16 +141,10 @@ export default async function BillPage({ params }: PageProps<"/bill/[id]">) {
             </form>
           ))}
         </div>
-        {bill.votes > 0 && (
-          <div className="mt-5">
-            <div className="flex h-[6px] bg-[#dce2ea]" aria-hidden>
-              <span className="bg-navy-900" style={{ width: `${(bill.agree / bill.votes) * 100}%` }} />
-            </div>
-            <p className="mt-2 text-[13px] text-sub">
-              찬성 {bill.agree}명 · 반대 {bill.votes - bill.agree}명 <span className="text-faint">(AKORA 참여자 투표이며 전체 여론이 아니에요)</span>
-            </p>
-          </div>
-        )}
+        <div className="mt-5 max-w-[520px]">
+          <VoteBar agree={bill.agree} total={bill.votes} demo={!!bill.demo} size="lg" />
+          <p className="mt-1 text-[12px] text-faint">AKORA 참여자 투표이며 전체 여론이 아니에요.</p>
+        </div>
       </Section>
 
       <Section title={`의견 나누기 ${comments.length}`} id="opinions">

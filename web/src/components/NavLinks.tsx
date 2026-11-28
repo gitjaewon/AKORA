@@ -13,7 +13,7 @@ const ITEMS = [
 export function NavLinks() {
   const path = usePathname();
   return (
-    <nav aria-label="주 메뉴" className="hidden items-center gap-[80px] lg:flex">
+    <nav aria-label="주 메뉴" className="hidden items-center gap-8 lg:flex min-[1400px]:gap-[80px]">
       {ITEMS.map(({ href, label, match }) => {
         const active = match(path);
         return (

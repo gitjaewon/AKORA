@@ -33,12 +33,13 @@ export async function signup(_: FormState, form: FormData): Promise<FormState> {
 }
 
 export async function login(_: FormState, form: FormData): Promise<FormState> {
-  const email = String(form.get("email") ?? "").trim().toLowerCase();
+  // 이메일 또는 닉네임으로 로그인
+  const id = String(form.get("email") ?? "").trim();
   const password = String(form.get("password") ?? "");
-  const user = db.prepare("SELECT id, password_hash FROM users WHERE email = ?").get(email) as
+  const user = db.prepare("SELECT id, password_hash FROM users WHERE email = ? OR nickname = ?").get(id.toLowerCase(), id) as
     | { id: number; password_hash: string }
     | undefined;
-  if (!user || !checkPassword(password, user.password_hash)) return { error: "이메일 또는 비밀번호가 맞지 않아요." };
+  if (!user || !checkPassword(password, user.password_hash)) return { error: "아이디 또는 비밀번호가 맞지 않아요." };
   await startSession(user.id);
   redirect(safeNext(form.get("next")));
 }

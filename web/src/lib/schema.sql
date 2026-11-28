@@ -136,3 +136,10 @@ CREATE TABLE IF NOT EXISTS upcoming_laws (
   model          TEXT,
   updated_at     TEXT NOT NULL
 );
+
+-- 시연용 예시 투표 수 (seed:demo가 넣고 --clear로 지움). 화면에 "예시 데이터 포함"으로 표시
+CREATE TABLE IF NOT EXISTS demo_votes (
+  bill_id  TEXT PRIMARY KEY REFERENCES bills(bill_id) ON DELETE CASCADE,
+  agree    INTEGER NOT NULL,
+  disagree INTEGER NOT NULL
+);
