@@ -27,6 +27,8 @@ npm run upcoming            # 한 달 안에 시행되는 법령 (AI 검색)
 npm run issues              # 뉴스 수집 + AI 정리 → 이슈 (`-- --force`: AI 정리를 모두 다시 만듦)
 npm run ai:check            # Gemini 키와 모델 연결 확인
 npm run seed:demo           # 인기 검색 순위용 시연 데이터 (`-- --clear`로 삭제)
+npm run seed:export         # 현재 DB의 콘텐츠를 seed/로 내보냄 (DB 경로를 인자로 줄 수 있음)
+npm run seed:import         # 빈 테이블만 seed/로 채움 (Docker 시작 시 자동)
 
 docker compose up -d --build   # 시연용 실행. 시작 시 sync, 백그라운드에서 issues (6시간마다)
 ```
@@ -39,6 +41,8 @@ docker compose up -d --build   # 시연용 실행. 시작 시 sync, 백그라운
 - `scripts/sync.ts`: 열린국회정보 → `bills`. 관심 법안의 `status`가 바뀌면 `notifications`를 만든다. 가결된 법안은 `BILLINFODETAIL`에서 공포일을 확인한다.
 - `scripts/upcoming.ts`: Gemini 구글 검색 연동(grounding)으로 한 달 안에 시행되는 법령을 찾아 `upcoming_laws`에 저장한다. 홈 첫 섹션과 대표 기사에 쓴다. 항목마다 근거 구간(`groundingSupports`)으로 출처를 연결하고, 출처가 없거나 시행일이 기간 밖이면 버린다. 과태료·벌칙은 검색 결과에서 확인된 경우에만 넣는다. 법제처 `LAW_OC`가 승인되면 시행일은 법제처 데이터로 바꾸는 게 맞다.
 - `scripts/issues.ts`: 뉴스(네이버 키가 있으면 네이버, 없으면 구글 뉴스 RSS) → `issue_articles` → Gemini 정리 → `issues`. 법제처 `LAW_OC`가 있으면 `issue_precedents`도 채운다.
+
+**시드 데이터**: `web/seed/`(content.json, issue-images/)는 키 없이도 화면이 채워지도록 저장소에 올린 콘텐츠 스냅숏이다. 법안, 시행 예정 법, 이슈, 기사(이슈당 30건), 썸네일이 들어 있다. 가입자·세션·댓글·투표·검색 기록은 넣지 않는다(저장소가 공개다). 컨테이너 DB에서 다시 뽑을 때는 `VACUUM INTO`로 스냅숏을 만들어 꺼낸 뒤 `seed:export <경로>`를 쓴다.
 
 **DB**: Node 내장 `node:sqlite`를 쓰고 ORM은 없다. 스키마는 `src/lib/schema.sql`이며, 열 때마다 `CREATE TABLE IF NOT EXISTS`로 실행한다. 기존 테이블에 열을 추가할 때는 `issues.ts`의 `ai_at`처럼 `ALTER TABLE`을 try/catch로 감싼다. `src/lib/db.ts`의 `db`는 처음 쓸 때 연결하는 Proxy다. 모듈을 불러올 때 바로 열면 `next build`의 여러 작업자가 동시에 열다가 "database is locked"가 났다.
 
