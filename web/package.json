@@ -11,7 +11,9 @@
     "seed:demo": "node scripts/seed-demo.ts",
     "issues": "node --env-file-if-exists=.env.local scripts/issues.ts",
     "ai:check": "node --env-file-if-exists=.env.local scripts/ai-check.ts",
-    "upcoming": "node --env-file-if-exists=.env.local scripts/upcoming.ts"
+    "upcoming": "node --env-file-if-exists=.env.local scripts/upcoming.ts",
+    "seed:export": "node scripts/seed.ts export",
+    "seed:import": "node scripts/seed.ts import"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",

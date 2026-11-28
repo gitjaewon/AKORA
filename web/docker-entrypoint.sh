@@ -2,6 +2,9 @@
 set -e
 cd /app
 
+# 빈 DB면 저장소의 시드 데이터(법안·시행 예정 법·이슈·썸네일)로 먼저 채운다
+node scripts/seed.ts import || echo "시드 가져오기 실패"
+
 # 국회 최신 법안 받기 (네트워크가 안 되면 기존 DB로 계속)
 node scripts/sync.ts || echo "국회 데이터 동기화 실패: 기존 데이터로 시작합니다."
 

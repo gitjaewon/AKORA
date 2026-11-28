@@ -16,6 +16,7 @@ COPY --from=build /app/.next ./.next
 COPY --from=build /app/public ./public
 COPY --from=build /app/src/lib ./src/lib
 COPY --from=build /app/scripts ./scripts
+COPY --from=build /app/seed ./seed
 COPY --from=build /app/next.config.ts ./
 COPY docker-entrypoint.sh /usr/local/bin/
 RUN sed -i 's/\r$//' /usr/local/bin/docker-entrypoint.sh && chmod +x /usr/local/bin/docker-entrypoint.sh && mkdir -p /app/data && chown -R node:node /app
