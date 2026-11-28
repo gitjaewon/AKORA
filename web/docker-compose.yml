@@ -1,0 +1,20 @@
+services:
+  akora:
+    build: .
+    image: akora-web
+    ports:
+      - "3000:3000"
+    # API 키들 (GEMINI_API_KEY, NAVER_CLIENT_ID, NAVER_CLIENT_SECRET, ASSEMBLY_API_KEY, LAW_OC)
+    # 이미지에는 들어가지 않고 실행할 때만 읽는다
+    env_file:
+      - path: .env.local
+        required: false
+    environment:
+      # 1이면 인기 검색 순위에 시연용 가짜 검색 기록을 넣는다. 시연 뒤에는 0으로.
+      DEMO_SEED: "1"
+    volumes:
+      - akora-data:/app/data   # 가입자·댓글·법안·이슈 DB 보존
+    restart: unless-stopped
+
+volumes:
+  akora-data:

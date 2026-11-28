@@ -1,0 +1,24 @@
+#!/bin/sh
+set -e
+cd /app
+
+# 국회 최신 법안 받기 (네트워크가 안 되면 기존 DB로 계속)
+node scripts/sync.ts || echo "국회 데이터 동기화 실패: 기존 데이터로 시작합니다."
+
+# 시연용 검색 기록 (DEMO_SEED=1일 때만)
+if [ "$DEMO_SEED" = "1" ]; then
+  node scripts/seed-demo.ts
+else
+  node scripts/seed-demo.ts --clear >/dev/null
+fi
+
+# 이슈(뉴스 + AI 정리)는 시간이 걸리므로 서버를 띄운 뒤 뒤에서 돌리고, 6시간마다 다시 갱신
+(
+  while true; do
+    node scripts/issues.ts || echo "이슈 갱신 실패"
+    sleep 21600
+    node scripts/sync.ts || true
+  done
+) &
+
+exec npx next start -p "${PORT:-3000}"
