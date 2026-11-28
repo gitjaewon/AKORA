@@ -20,9 +20,19 @@ export default async function IssuePage({ params }: { params: Promise<{ topic: s
 
   return (
     <article className="mx-auto max-w-[860px]">
-      <Link href="/issues" className="text-[14px] text-sub hover:underline">← 이슈 속 법률</Link>
+      <Link href="/issues" className="text-[14px] text-sub hover:underline">← 최근 이슈</Link>
 
-      <header className="mt-4 border border-line bg-white p-7">
+      <header className="mt-4 border border-line bg-white">
+        {issue.image_title && (
+          <figure className="relative aspect-video overflow-hidden bg-navy-50">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`/issue-image/${issue.topic}`} alt={`${topic.label} 관련 AI 생성 일러스트`} className="size-full object-cover" />
+            <figcaption className="absolute right-3 bottom-3 bg-black/55 px-2 py-1 text-[12px] text-white">
+              AI 생성 이미지 · 실제 사건 사진이 아니에요
+            </figcaption>
+          </figure>
+        )}
+        <div className="p-7">
         <div className="flex items-center gap-3">
           <span className="rounded-full bg-passed-bg px-2.5 py-0.5 text-[13px] font-semibold text-passed">이슈</span>
           <span className="flex items-center gap-1.5 text-[14px] text-sub">
@@ -35,6 +45,7 @@ export default async function IssuePage({ params }: { params: Promise<{ topic: s
           최근 7일 기사 {issue.article_count}건 기준 · {timeAgo(issue.updated_at)} 업데이트
           {issue.ai_model && " · AI가 기사 제목과 요약을 바탕으로 정리"}
         </p>
+        </div>
       </header>
 
       <Notice />

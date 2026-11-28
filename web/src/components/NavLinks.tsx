@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 // 시안(Figma 67:210) 상단 메뉴
 const ITEMS = [
   { href: "/", label: "입법·개정 소식", match: (p: string) => p === "/" || p.startsWith("/upcoming") || p.startsWith("/bill/") },
-  { href: "/issues", label: "이슈 속 법률", match: (p: string) => p.startsWith("/issue") },
+  { href: "/issues", label: "최근 이슈", match: (p: string) => p.startsWith("/issue") },
   { href: "/bills", label: "주요 입법 법안", match: (p: string) => p === "/bills" },
   { href: "/me", label: "관심 법안", match: (p: string) => p === "/me" },
 ];

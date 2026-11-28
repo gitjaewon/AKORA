@@ -90,3 +90,29 @@ export async function generateJson<T>(prompt: string, schema: object, system: st
   }
   return null;
 }
+
+const IMAGE_MODELS = (process.env.GEMINI_IMAGE_MODELS ?? "gemini-3.1-flash-image,gemini-2.5-flash-image").split(",");
+
+/** 이미지 한 장을 만든다. 실패하면 null */
+export async function generateImage(prompt: string): Promise<{ data: Buffer; model: string } | null> {
+  if (!KEY) return null;
+  const ai = new GoogleGenAI({ apiKey: KEY, apiVersion: "v1beta" });
+  for (const model of IMAGE_MODELS) {
+    if (exhausted.has(model)) continue;
+    try {
+      const res = await ai.models.generateContent({
+        model,
+        contents: prompt,
+        config: { responseModalities: ["IMAGE"], abortSignal: AbortSignal.timeout(TIMEOUT_MS * 2) },
+      });
+      const part = res.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data);
+      if (!part?.inlineData?.data) throw new Error("이미지 없음");
+      return { data: Buffer.from(part.inlineData.data, "base64"), model };
+    } catch (e) {
+      const msg = (e as Error).message;
+      if (msg.includes("PerDay")) exhausted.add(model);
+      console.warn(`  [AI 이미지] ${model} 실패: ${msg.slice(0, 120)}`);
+    }
+  }
+  return null;
+}

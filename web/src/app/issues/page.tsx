@@ -6,7 +6,7 @@ export default function IssuesPage() {
   return (
     <>
       <div className="flex items-end gap-4 pt-[10px]">
-        <h1 className="text-[27px] font-bold text-ink">이슈 속 법률</h1>
+        <h1 className="text-[27px] font-bold text-ink">최근 이슈</h1>
         <p className="pb-1 text-[14px] text-sub">최근 7일 뉴스에서 많이 다뤄진 사건과 관련된 법·판례를 모았어요.</p>
       </div>
       <div className="relative mt-[17px] h-[3px] bg-line-strong">
