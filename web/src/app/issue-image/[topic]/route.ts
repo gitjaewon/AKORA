@@ -8,7 +8,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ topic: 
   try {
     const file = await readFile(path.join(process.cwd(), "data", "issue-images", `${topic}.jpg`));
     return new Response(new Uint8Array(file), {
-      headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=3600" },
+      headers: { "Content-Type": "image/jpeg", "Cache-Control": "no-store" },
     });
   } catch {
     return new Response("Not found", { status: 404 });
