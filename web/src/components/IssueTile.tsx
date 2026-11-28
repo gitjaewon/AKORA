@@ -15,7 +15,7 @@ export function IssueTile({ issue, latestTitle }: { issue: IssueRow; latestTitle
       {issue.image_title ? (
         <span className="relative block aspect-video overflow-hidden bg-navy-50">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`/issue-image/${issue.topic}`} alt="" loading="lazy" className="size-full object-cover" />
+          <img src={`/issue-image/${issue.topic}?v=2`} alt="" loading="lazy" className="size-full object-cover" />
           <span className="absolute right-2 bottom-2 bg-black/55 px-1.5 py-0.5 text-[11px] text-white">AI 생성 이미지</span>
         </span>
       ) : null}
