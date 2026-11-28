@@ -1,0 +1,13 @@
+# 비밀 값 (예시 파일만 올림)
+.env*
+!.env.example
+
+# 생성 데이터 (DB, 수집 샘플)
+data/
+web/data/
+
+# 빌드 산출물
+node_modules/
+.next/
+*.tsbuildinfo
+__pycache__/
