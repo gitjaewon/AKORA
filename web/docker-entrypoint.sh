@@ -12,9 +12,10 @@ else
   node scripts/seed-demo.ts --clear >/dev/null
 fi
 
-# 이슈(뉴스 + AI 정리)는 시간이 걸리므로 서버를 띄운 뒤 뒤에서 돌리고, 6시간마다 다시 갱신
+# 곧 시행되는 법·이슈(AI 정리)는 시간이 걸리므로 서버를 띄운 뒤 뒤에서 돌리고, 6시간마다 다시 갱신
 (
   while true; do
+    node scripts/upcoming.ts || echo "시행 예정 법령 갱신 실패"
     node scripts/issues.ts || echo "이슈 갱신 실패"
     sleep 21600
     node scripts/sync.ts || true

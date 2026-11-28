@@ -10,7 +10,8 @@
     "sync": "node --env-file-if-exists=.env.local scripts/sync.ts",
     "seed:demo": "node scripts/seed-demo.ts",
     "issues": "node --env-file-if-exists=.env.local scripts/issues.ts",
-    "ai:check": "node --env-file-if-exists=.env.local scripts/ai-check.ts"
+    "ai:check": "node --env-file-if-exists=.env.local scripts/ai-check.ts",
+    "upcoming": "node --env-file-if-exists=.env.local scripts/upcoming.ts"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",

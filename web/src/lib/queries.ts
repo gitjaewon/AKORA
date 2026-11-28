@@ -175,3 +175,34 @@ export function mostDiscussed(limit: number, uid: number | null): FeedBill[] {
     .prepare(`${FEED_SELECT} ORDER BY (votes + comments * 2) DESC, b.proposed_at DESC LIMIT :limit`)
     .all({ uid: uid ?? -1, limit }) as FeedBill[];
 }
+
+export type UpcomingLaw = {
+  id: string;
+  law: string;
+  effective_date: string;
+  headline: string;
+  change: string;
+  example: string | null;
+  who: string;
+  penalty: string | null;
+  sources: string;
+  model: string | null;
+  updated_at: string;
+};
+
+/** 오늘(한국 시간) 이후 시행되는 법령, 가까운 순 */
+export function upcomingLaws(limit = 50): UpcomingLaw[] {
+  return db
+    .prepare("SELECT * FROM upcoming_laws WHERE effective_date >= date('now', '+9 hours') ORDER BY effective_date, law LIMIT ?")
+    .all(limit) as UpcomingLaw[];
+}
+
+export function getUpcoming(id: string): UpcomingLaw | undefined {
+  return db.prepare("SELECT * FROM upcoming_laws WHERE id = ?").get(id) as UpcomingLaw | undefined;
+}
+
+/** 시행일까지 남은 날 (한국 시간 기준) */
+export function daysUntil(date: string): number {
+  const today = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
+  return Math.round((Date.parse(date) - Date.parse(today)) / 86400_000);
+}

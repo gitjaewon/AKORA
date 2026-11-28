@@ -23,6 +23,7 @@ npm run build               # 프로덕션 빌드
 npm run lint                # ESLint
 npx tsc --noEmit            # 타입 검사 (테스트 코드는 아직 없음)
 npm run sync                # 국회 법안 → data/akora.db
+npm run upcoming            # 한 달 안에 시행되는 법령 (AI 검색)
 npm run issues              # 뉴스 수집 + AI 정리 → 이슈 (`-- --force`: AI 정리를 모두 다시 만듦)
 npm run ai:check            # Gemini 키와 모델 연결 확인
 npm run seed:demo           # 인기 검색 순위용 시연 데이터 (`-- --clear`로 삭제)
@@ -36,6 +37,7 @@ docker compose up -d --build   # 시연용 실행. 시작 시 sync, 백그라운
 
 **데이터 흐름**: 앱은 요청할 때 외부 API를 부르지 않는다. `scripts/`의 수집 스크립트가 SQLite에 미리 저장하고, 페이지는 DB만 읽는다.
 - `scripts/sync.ts`: 열린국회정보 → `bills`. 관심 법안의 `status`가 바뀌면 `notifications`를 만든다. 가결된 법안은 `BILLINFODETAIL`에서 공포일을 확인한다.
+- `scripts/upcoming.ts`: Gemini 구글 검색 연동(grounding)으로 한 달 안에 시행되는 법령을 찾아 `upcoming_laws`에 저장한다. 홈 첫 섹션과 대표 기사에 쓴다. 항목마다 근거 구간(`groundingSupports`)으로 출처를 연결하고, 출처가 없거나 시행일이 기간 밖이면 버린다. 과태료·벌칙은 검색 결과에서 확인된 경우에만 넣는다. 법제처 `LAW_OC`가 승인되면 시행일은 법제처 데이터로 바꾸는 게 맞다.
 - `scripts/issues.ts`: 뉴스(네이버 키가 있으면 네이버, 없으면 구글 뉴스 RSS) → `issue_articles` → Gemini 정리 → `issues`. 법제처 `LAW_OC`가 있으면 `issue_precedents`도 채운다.
 
 **DB**: Node 내장 `node:sqlite`를 쓰고 ORM은 없다. 스키마는 `src/lib/schema.sql`이며, 열 때마다 `CREATE TABLE IF NOT EXISTS`로 실행한다. 기존 테이블에 열을 추가할 때는 `issues.ts`의 `ai_at`처럼 `ALTER TABLE`을 try/catch로 감싼다. `src/lib/db.ts`의 `db`는 처음 쓸 때 연결하는 Proxy다. 모듈을 불러올 때 바로 열면 `next build`의 여러 작업자가 동시에 열다가 "database is locked"가 났다.
@@ -50,7 +52,7 @@ docker compose up -d --build   # 시연용 실행. 시작 시 sync, 백그라운
 
 **변경 처리**: 모든 변경은 `src/app/actions.ts`의 Server Actions로 하고, 변경한 뒤 `revalidatePath`를 부른다. 로그인은 이메일+scrypt 해시와 `sessions` 테이블의 세션 쿠키(`akora_session`)로 한다. 루트 레이아웃이 쿠키를 읽으므로 모든 페이지가 동적으로 렌더링된다. `next.config.ts`의 `cacheComponents`는 끄고 레이아웃에 `force-dynamic`을 둔 것도 이 때문이다.
 
-**디자인**: 기준은 Figma "AKORA — Web MVP"의 `AKORA V2 / 메인`(노드 `110:147`)이다. 이전 시안(`67:210`)은 쓰지 않는다. 레이아웃은 상단 가로 메뉴(`NavLinks`), 본문 폭 1200px, 각진 모서리다. 섹션 제목은 24px에 남색 2px 줄, 카드는 `#dce2ea` 테두리에 안쪽 여백 20px이며, 이 공통 조각은 `components/V2.tsx`에 있다. 법안 카드(`BillCard`)에는 투표·토론 버튼이 있다. 색상 토큰은 `globals.css`의 `@theme`에 있다(남색 `#102343`). 폰트는 Noto Sans KR, 로고는 Geist다. Figma에서 받은 아이콘과 사진은 `public/figma/`에 있다. 사진은 위치정보(EXIF)를 지우고 크기를 줄였으니, 새 사진을 넣을 때도 같은 처리를 한다.
+**디자인**: 기준은 Figma "AKORA — Web MVP"의 `AKORA V2 / 메인`(노드 `110:147`)이다. 이전 시안(`67:210`)은 쓰지 않는다. 레이아웃은 상단 가로 메뉴(`NavLinks`: 입법·개정 소식 → 이슈 속 법률 → 주요 입법 법안 → 관심 법안. 토론 메뉴는 없앴다), 본문 폭 1200px, 각진 모서리다. 섹션 제목은 24px에 남색 2px 줄, 카드는 `#dce2ea` 테두리에 안쪽 여백 20px이며, 이 공통 조각은 `components/V2.tsx`에 있다. 법안 카드(`BillCard`)에는 투표·토론 버튼이 있다. 색상 토큰은 `globals.css`의 `@theme`에 있다(남색 `#102343`). 폰트는 Noto Sans KR, 로고는 Geist다. Figma에서 받은 아이콘과 사진은 `public/figma/`에 있다. 사진은 위치정보(EXIF)를 지우고 크기를 줄였으니, 새 사진을 넣을 때도 같은 처리를 한다.
 
 **시민 참여**: 투표는 `votes` 테이블에 1인 1표로 저장한다. 같은 버튼을 다시 누르면 취소된다(`castVote`). 홈의 투표·의견 수는 실제 값이다. 국민청원은 공식 데이터를 연동하기 전까지 `lib/petitions.ts`의 예시(mock) 데이터를 쓰고, 화면에 "예시"라고 표시한다.
 

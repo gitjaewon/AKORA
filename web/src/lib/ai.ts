@@ -13,6 +13,39 @@ const exhausted = new Set<string>();
 
 export const aiEnabled = () => !!KEY;
 
+export type Source = { title: string; uri: string };
+/** 답변의 한 구간(text)이 어느 출처(sources의 번호)에 근거했는지 */
+export type Support = { text: string; sourceIndexes: number[] };
+
+/**
+ * 구글 검색 연동(grounding)으로 답을 받는다. 검색 결과(출처)가 하나도 없으면 실패로 본다.
+ * 검색 도구와 JSON 스키마를 함께 쓸 수 없어서 텍스트로 받는다.
+ */
+export async function generateGrounded(prompt: string, system: string): Promise<{ text: string; sources: Source[]; supports: Support[]; model: string } | null> {
+  if (!KEY) return null;
+  const ai = new GoogleGenAI({ apiKey: KEY, apiVersion: "v1beta" });
+  for (const model of MODELS.filter((m) => !m.includes("lite"))) {
+    if (exhausted.has(model)) continue;
+    try {
+      const res = await ai.models.generateContent({
+        model,
+        contents: prompt,
+        config: { systemInstruction: system, tools: [{ googleSearch: {} }], temperature: 0.2, abortSignal: AbortSignal.timeout(180_000) },
+      });
+      const meta = res.candidates?.[0]?.groundingMetadata;
+      const sources = (meta?.groundingChunks ?? []).map((c) => ({ title: c.web?.title ?? "", uri: c.web?.uri ?? "" }));
+      const supports = (meta?.groundingSupports ?? []).map((g) => ({ text: g.segment?.text ?? "", sourceIndexes: g.groundingChunkIndices ?? [] }));
+      if (!res.text || !sources.some((x) => x.uri)) throw new Error("검색 근거 없음");
+      return { text: res.text, sources, supports, model: res.modelVersion ?? model };
+    } catch (e) {
+      const msg = (e as Error).message;
+      if (msg.includes("PerDay")) exhausted.add(model);
+      console.warn(`  [AI 검색] ${model} 실패: ${msg.slice(0, 120)}`);
+    }
+  }
+  return null;
+}
+
 /** JSON 스키마에 맞는 결과를 받는다. 모든 모델이 실패하면 null. */
 export async function generateJson<T>(prompt: string, schema: object, system: string): Promise<{ data: T; model: string } | null> {
   if (!KEY) return null;

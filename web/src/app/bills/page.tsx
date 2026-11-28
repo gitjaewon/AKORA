@@ -4,7 +4,7 @@ import { feed, type Tab } from "@/lib/queries";
 import { CATEGORIES } from "@/lib/laws";
 import { BillCard } from "@/components/BillCard";
 
-// "주요 법안": 반응 많은 순 / 최신 순, 분야 필터
+// "주요 입법 법안": 반응 많은 순 / 최신 순, 분야 필터
 export default async function BillsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = await searchParams;
   const sort: Tab = sp.sort === "latest" ? "latest" : "issue";
@@ -19,7 +19,7 @@ export default async function BillsPage({ searchParams }: { searchParams: Promis
   return (
     <>
       <div className="flex items-end gap-6 pt-[10px]">
-        <h1 className="text-[27px] font-bold text-ink">주요 법안</h1>
+        <h1 className="text-[27px] font-bold text-ink">주요 입법 법안</h1>
         <nav className="flex gap-4 pb-1 text-[15px]">
           <Link href={qs({ sort: undefined })} className={sort === "issue" ? "font-bold text-navy-900" : "text-sub"}>반응 많은 순</Link>
           <Link href={qs({ sort: "latest" })} className={sort === "latest" ? "font-bold text-navy-900" : "text-sub"}>최신 순</Link>
